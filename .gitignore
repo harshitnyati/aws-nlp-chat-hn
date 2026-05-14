@@ -1,0 +1,31 @@
+dist/**/*.d.ts
+dist/**/*.js
+node_modules
+*.log
+.coverage
+coverage/*
+**/dist/*
+.DS_Store
+.vscode
+veracode-scan/
+*.pyc
+pip.conf
+
+# Exclude the specific configuration files
+!jest.config.js
+!webpack.config.js
+
+# CDK asset staging directory
+.cdk.staging
+cdk.out
+
+# Lighthouse output directories (local and CI)
+lighthouse/
+.lighthouseci
+
+__pycache__/
+
+# If you want to create some temp files, put them in here
+do_not_commit/
+
+.idea/**/*

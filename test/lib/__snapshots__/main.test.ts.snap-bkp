@@ -1,0 +1,2831 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Application Stack Snapshot Test 1`] = `
+{
+  "Outputs": {
+    "wsapiAsyncRESTAPIApiGETcompletionidOutput00108D8F": {
+      "Description": "Lambda function for GET /completion/{id}",
+      "Value": {
+        "Fn::GetAtt": [
+          "wsapiAsyncRESTAPIBFFGETcompletionid66F23C24",
+          "Arn",
+        ],
+      },
+    },
+    "wsapiAsyncRESTAPIApiGETmetadataOutput5AFC9274": {
+      "Description": "Lambda function for GET /metadata",
+      "Value": {
+        "Fn::GetAtt": [
+          "wsapiAsyncRESTAPIBFFGETmetadataEFFDDB2D",
+          "Arn",
+        ],
+      },
+    },
+    "wsapiAsyncRESTAPIApiPOSTcompletionOutput969DC41B": {
+      "Description": "Lambda function for POST /completion",
+      "Value": {
+        "Fn::GetAtt": [
+          "wsapiAsyncRESTAPIBFFPOSTcompletion8812E804",
+          "Arn",
+        ],
+      },
+    },
+    "wsapiAsyncRESTAPIRestApiEndpointF7C881E6": {
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            "https://",
+            {
+              "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+            },
+            ".execute-api.aq-south-1.",
+            {
+              "Ref": "AWS::URLSuffix",
+            },
+            "/",
+            {
+              "Ref": "wsapiAsyncRESTAPIRestApiDeploymentStageprodDA3C9251",
+            },
+            "/",
+          ],
+        ],
+      },
+    },
+    "wsapiwebsocketcallbackURLB10B9DF8": {
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            "https://",
+            {
+              "Ref": "wsapiwebsocketapi96EAE5AD",
+            },
+            ".execute-api.aq-south-1.",
+            {
+              "Ref": "AWS::URLSuffix",
+            },
+            "/dev",
+          ],
+        ],
+      },
+    },
+    "wsapiwebsocketstageURL92590B27": {
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            "wss://",
+            {
+              "Ref": "wsapiwebsocketapi96EAE5AD",
+            },
+            ".execute-api.aq-south-1.",
+            {
+              "Ref": "AWS::URLSuffix",
+            },
+            "/dev",
+          ],
+        ],
+      },
+    },
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
+      "Type": "AWS::SSM::Parameter::Value<String>",
+    },
+  },
+  "Resources": {
+    "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C1024MiBB049752D": {
+      "DependsOn": [
+        "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C1024MiBServiceRoleDefaultPolicy0801355D",
+        "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C1024MiBServiceRole739949D8",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": "[ASSET BUCKET]",
+          "S3Key": "[ASSET ZIP]",
+        },
+        "Environment": {
+          "Variables": {
+            "AWS_CA_BUNDLE": "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem",
+          },
+        },
+        "Handler": "index.handler",
+        "Layers": [
+          {
+            "Ref": "wsapiAsyncRESTAPIDeployWebsiteAwsCliLayer830697C5",
+          },
+        ],
+        "MemorySize": 1024,
+        "Role": {
+          "Fn::GetAtt": [
+            "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C1024MiBServiceRole739949D8",
+            "Arn",
+          ],
+        },
+        "Runtime": "python3.9",
+        "Timeout": 900,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C1024MiBServiceRole739949D8": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C1024MiBServiceRoleDefaultPolicy0801355D": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "s3:GetObject*",
+                "s3:GetBucket*",
+                "s3:List*",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition",
+                      },
+                      ":s3:::[ASSET BUCKET]",
+                    ],
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition",
+                      },
+                      ":s3:::[ASSET BUCKET]/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "s3:GetObject*",
+                "s3:GetBucket*",
+                "s3:List*",
+                "s3:DeleteObject*",
+                "s3:PutObject",
+                "s3:PutObjectLegalHold",
+                "s3:PutObjectRetention",
+                "s3:PutObjectTagging",
+                "s3:PutObjectVersionTagging",
+                "s3:Abort*",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "wsapiAsyncRESTAPIDocsbucketBFBC5E07",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "wsapiAsyncRESTAPIDocsbucketBFBC5E07",
+                          "Arn",
+                        ],
+                      },
+                      "/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C1024MiBServiceRoleDefaultPolicy0801355D",
+        "Roles": [
+          {
+            "Ref": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C1024MiBServiceRole739949D8",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F": {
+      "DependsOn": [
+        "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": "[ASSET BUCKET]",
+          "S3Key": "[ASSET ZIP]",
+        },
+        "Description": {
+          "Fn::Join": [
+            "",
+            [
+              "Lambda function for auto-deleting objects in ",
+              {
+                "Ref": "wsapiAsyncRESTAPIDocsbucketBFBC5E07",
+              },
+              " S3 bucket.",
+            ],
+          ],
+        },
+        "Handler": "index.handler",
+        "MemorySize": 128,
+        "Role": {
+          "Fn::GetAtt": [
+            "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs16.x",
+        "Timeout": 900,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:\${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A": {
+      "DependsOn": [
+        "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB",
+        "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": "[ASSET BUCKET]",
+          "S3Key": "[ASSET ZIP]",
+        },
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs16.x",
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "logs:PutRetentionPolicy",
+                "logs:DeleteRetentionPolicy",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB",
+        "Roles": [
+          {
+            "Ref": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "wsapiAsyncRESTAPIAPIDocBucketRole32F514F3": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "apigateway.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "wsapiAsyncRESTAPIAPIDocBucketRoleDefaultPolicy1DC39E85": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "s3:GetObject*",
+                "s3:GetBucket*",
+                "s3:List*",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "wsapiAsyncRESTAPIDocsbucketBFBC5E07",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "wsapiAsyncRESTAPIDocsbucketBFBC5E07",
+                          "Arn",
+                        ],
+                      },
+                      "/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "wsapiAsyncRESTAPIAPIDocBucketRoleDefaultPolicy1DC39E85",
+        "Roles": [
+          {
+            "Ref": "wsapiAsyncRESTAPIAPIDocBucketRole32F514F3",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "wsapiAsyncRESTAPIBFFGETcompletionid66F23C24": {
+      "DependsOn": [
+        "wsapiAsyncRESTAPIBFFGETcompletionidServiceRoleDefaultPolicy96792AF1",
+        "wsapiAsyncRESTAPIBFFGETcompletionidServiceRoleDC27F978",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": "[ASSET BUCKET]",
+          "S3Key": "[ASSET ZIP]",
+        },
+        "Environment": {
+          "Variables": {
+            "AWS_NODEJS_CONNECTION_REUSE_ENABLED": "1",
+            "PS_CORS": "false",
+            "PS_CORS_HEADERS": "content-type,authorization,superfetch,x-session-ref",
+            "PS_IS_PRODUCTION": "false",
+            "PS_TRACKING_TABLE": {
+              "Ref": "wsapitrackingtableE82F3B0F",
+            },
+          },
+        },
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "wsapiAsyncRESTAPIBFFGETcompletionidServiceRoleDC27F978",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs18.x",
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "wsapiAsyncRESTAPIBFFGETcompletionidLogRetention4E10AF48": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "wsapiAsyncRESTAPIBFFGETcompletionid66F23C24",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 3,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+    "wsapiAsyncRESTAPIBFFGETcompletionidServiceRoleDC27F978": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "wsapiAsyncRESTAPIBFFGETcompletionidServiceRoleDefaultPolicy96792AF1": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "wsapitrackingtableE82F3B0F",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Ref": "AWS::NoValue",
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "wsapiAsyncRESTAPIBFFGETcompletionidServiceRoleDefaultPolicy96792AF1",
+        "Roles": [
+          {
+            "Ref": "wsapiAsyncRESTAPIBFFGETcompletionidServiceRoleDC27F978",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "wsapiAsyncRESTAPIBFFGETmetadataEFFDDB2D": {
+      "DependsOn": [
+        "wsapiAsyncRESTAPIBFFGETmetadataServiceRoleDefaultPolicyE6DA4921",
+        "wsapiAsyncRESTAPIBFFGETmetadataServiceRole529F2A99",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": "[ASSET BUCKET]",
+          "S3Key": "[ASSET ZIP]",
+        },
+        "Environment": {
+          "Variables": {
+            "AWS_NODEJS_CONNECTION_REUSE_ENABLED": "1",
+            "PS_CORS": "false",
+            "PS_CORS_HEADERS": "content-type,authorization,superfetch,x-session-ref",
+            "PS_IS_PRODUCTION": "false",
+            "PS_WSS_STAGE_PARAM": "/mytest/wss-stage",
+          },
+        },
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "wsapiAsyncRESTAPIBFFGETmetadataServiceRole529F2A99",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs18.x",
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "wsapiAsyncRESTAPIBFFGETmetadataLogRetentionC245E3A3": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "wsapiAsyncRESTAPIBFFGETmetadataEFFDDB2D",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 3,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+    "wsapiAsyncRESTAPIBFFGETmetadataServiceRole529F2A99": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "wsapiAsyncRESTAPIBFFGETmetadataServiceRoleDefaultPolicyE6DA4921": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "ssm:DescribeParameters",
+                "ssm:GetParameters",
+                "ssm:GetParameter",
+                "ssm:GetParameterHistory",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition",
+                    },
+                    ":ssm:aq-south-1:999999999:parameter",
+                    {
+                      "Ref": "wsapiwssstageURLparameter62239C95",
+                    },
+                  ],
+                ],
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "wsapiAsyncRESTAPIBFFGETmetadataServiceRoleDefaultPolicyE6DA4921",
+        "Roles": [
+          {
+            "Ref": "wsapiAsyncRESTAPIBFFGETmetadataServiceRole529F2A99",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "wsapiAsyncRESTAPIBFFPOSTcompletion8812E804": {
+      "DependsOn": [
+        "wsapiAsyncRESTAPIBFFPOSTcompletionServiceRoleDefaultPolicy0532AED5",
+        "wsapiAsyncRESTAPIBFFPOSTcompletionServiceRoleA8977329",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": "[ASSET BUCKET]",
+          "S3Key": "[ASSET ZIP]",
+        },
+        "Environment": {
+          "Variables": {
+            "AWS_NODEJS_CONNECTION_REUSE_ENABLED": "1",
+            "PS_CORS": "false",
+            "PS_CORS_HEADERS": "content-type,authorization,superfetch,x-session-ref",
+            "PS_IS_PRODUCTION": "false",
+            "PS_SQS_QUEUE_URL": {
+              "Ref": "wsapirequestqueueC466FD7E",
+            },
+            "PS_TRACKING_TABLE": {
+              "Ref": "wsapitrackingtableE82F3B0F",
+            },
+          },
+        },
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "wsapiAsyncRESTAPIBFFPOSTcompletionServiceRoleA8977329",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs18.x",
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "wsapiAsyncRESTAPIBFFPOSTcompletionLogRetention5703ED30": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "wsapiAsyncRESTAPIBFFPOSTcompletion8812E804",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 3,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+    "wsapiAsyncRESTAPIBFFPOSTcompletionServiceRoleA8977329": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "wsapiAsyncRESTAPIBFFPOSTcompletionServiceRoleDefaultPolicy0532AED5": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "wsapitrackingtableE82F3B0F",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Ref": "AWS::NoValue",
+                },
+              ],
+            },
+            {
+              "Action": [
+                "sqs:SendMessage",
+                "sqs:GetQueueAttributes",
+                "sqs:GetQueueUrl",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "wsapirequestqueueC466FD7E",
+                  "Arn",
+                ],
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "wsapiAsyncRESTAPIBFFPOSTcompletionServiceRoleDefaultPolicy0532AED5",
+        "Roles": [
+          {
+            "Ref": "wsapiAsyncRESTAPIBFFPOSTcompletionServiceRoleA8977329",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "wsapiAsyncRESTAPIDeployWebsiteAwsCliLayer830697C5": {
+      "Properties": {
+        "Content": {
+          "S3Bucket": "[ASSET BUCKET]",
+          "S3Key": "[ASSET ZIP]",
+        },
+        "Description": "/opt/awscli/aws",
+      },
+      "Type": "AWS::Lambda::LayerVersion",
+    },
+    "wsapiAsyncRESTAPIDeployWebsiteCustomResource1024MiB090AE60E": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "DestinationBucketName": {
+          "Ref": "wsapiAsyncRESTAPIDocsbucketBFBC5E07",
+        },
+        "Prune": false,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C1024MiBB049752D",
+            "Arn",
+          ],
+        },
+        "SourceBucketNames": [
+          "[ASSET BUCKET]",
+        ],
+        "SourceMarkers": [
+          {},
+        ],
+        "SourceObjectKeys": [
+          "[ASSET ZIP]",
+        ],
+      },
+      "Type": "Custom::CDKBucketDeployment",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "wsapiAsyncRESTAPIDocsbucketAutoDeleteObjectsCustomResource71FB9513": {
+      "DeletionPolicy": "Delete",
+      "DependsOn": [
+        "wsapiAsyncRESTAPIDocsbucketPolicy18683D56",
+      ],
+      "Properties": {
+        "BucketName": {
+          "Ref": "wsapiAsyncRESTAPIDocsbucketBFBC5E07",
+        },
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::S3AutoDeleteObjects",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "wsapiAsyncRESTAPIDocsbucketBFBC5E07": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256",
+              },
+            },
+          ],
+        },
+        "Tags": [
+          {
+            "Key": "aws-cdk:auto-delete-objects",
+            "Value": "true",
+          },
+          {
+            "Key": "aws-cdk:cr-owned:1d980cf4",
+            "Value": "true",
+          },
+        ],
+      },
+      "Type": "AWS::S3::Bucket",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "wsapiAsyncRESTAPIDocsbucketPolicy18683D56": {
+      "Properties": {
+        "Bucket": {
+          "Ref": "wsapiAsyncRESTAPIDocsbucketBFBC5E07",
+        },
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "s3:GetBucket*",
+                "s3:List*",
+                "s3:DeleteObject*",
+              ],
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Fn::GetAtt": [
+                    "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+                    "Arn",
+                  ],
+                },
+              },
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "wsapiAsyncRESTAPIDocsbucketBFBC5E07",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "wsapiAsyncRESTAPIDocsbucketBFBC5E07",
+                          "Arn",
+                        ],
+                      },
+                      "/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+      },
+      "Type": "AWS::S3::BucketPolicy",
+    },
+    "wsapiAsyncRESTAPIIssuersTableE24125C7": {
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "districtUID",
+            "AttributeType": "S",
+          },
+        ],
+        "BillingMode": "PAY_PER_REQUEST",
+        "KeySchema": [
+          {
+            "AttributeName": "districtUID",
+            "KeyType": "HASH",
+          },
+        ],
+      },
+      "Type": "AWS::DynamoDB::Table",
+      "UpdateReplacePolicy": "Retain",
+    },
+    "wsapiAsyncRESTAPIRestApi2AB98297": {
+      "Properties": {
+        "Name": "Rest Api",
+      },
+      "Type": "AWS::ApiGateway::RestApi",
+    },
+    "wsapiAsyncRESTAPIRestApiAccount1EF9EF82": {
+      "DeletionPolicy": "Retain",
+      "DependsOn": [
+        "wsapiAsyncRESTAPIRestApi2AB98297",
+      ],
+      "Properties": {
+        "CloudWatchRoleArn": {
+          "Fn::GetAtt": [
+            "wsapiAsyncRESTAPIRestApiCloudWatchRole5860F4AE",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "AWS::ApiGateway::Account",
+      "UpdateReplacePolicy": "Retain",
+    },
+    "wsapiAsyncRESTAPIRestApiCloudWatchRole5860F4AE": {
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "apigateway.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+      "UpdateReplacePolicy": "Retain",
+    },
+    "wsapiAsyncRESTAPIRestApiCustomDomainF5B57CE0": {
+      "Properties": {
+        "DomainName": "api.dev.async-bogus-zone-name",
+        "EndpointConfiguration": {
+          "Types": [
+            "REGIONAL",
+          ],
+        },
+        "RegionalCertificateArn": {
+          "Fn::GetAtt": [
+            "wsapiAsyncRESTAPIdevasyncboguszonenamebecertCertificateRequestorResource528F1319",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "AWS::ApiGateway::DomainName",
+    },
+    "wsapiAsyncRESTAPIRestApiCustomDomainMapmytestwsapiAsyncRESTAPIRestApi5721F4D605BD8926": {
+      "Properties": {
+        "DomainName": {
+          "Ref": "wsapiAsyncRESTAPIRestApiCustomDomainF5B57CE0",
+        },
+        "RestApiId": {
+          "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+        },
+        "Stage": {
+          "Ref": "wsapiAsyncRESTAPIRestApiDeploymentStageprodDA3C9251",
+        },
+      },
+      "Type": "AWS::ApiGateway::BasePathMapping",
+    },
+    "wsapiAsyncRESTAPIRestApiDeploymentA6DC02FEb84f215644d860203bb6848c24a644c1": {
+      "DependsOn": [
+        "wsapiAsyncRESTAPIgatewayresponseforACCESSDENIEDEED4C086",
+        "wsapiAsyncRESTAPIgatewayresponseforDEFAULT4XXEBD052FE",
+        "wsapiAsyncRESTAPIgatewayresponseforDEFAULT5XXBDE6D378",
+        "wsapiAsyncRESTAPIRestApiapidocsGET31381F14",
+        "wsapiAsyncRESTAPIRestApiapidocsADF15FA5",
+        "wsapiAsyncRESTAPIRestApicompletionidGET3DB6903D",
+        "wsapiAsyncRESTAPIRestApicompletionidA4E299F0",
+        "wsapiAsyncRESTAPIRestApicompletionPOST2055C104",
+        "wsapiAsyncRESTAPIRestApicompletion99ADBF67",
+        "wsapiAsyncRESTAPIRestApimetadataGET465E3C2C",
+        "wsapiAsyncRESTAPIRestApimetadata9DB70AE3",
+        "wsapiAsyncRESTAPIRestApivalidator6E0965DB",
+        "wsapiAsyncRESTAPIRestApivalidatorParamsC0549C2A",
+      ],
+      "Properties": {
+        "Description": "Automatically created by the RestApi construct",
+        "RestApiId": {
+          "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+        },
+      },
+      "Type": "AWS::ApiGateway::Deployment",
+    },
+    "wsapiAsyncRESTAPIRestApiDeploymentStageprodDA3C9251": {
+      "DependsOn": [
+        "wsapiAsyncRESTAPIRestApiAccount1EF9EF82",
+      ],
+      "Properties": {
+        "DeploymentId": {
+          "Ref": "wsapiAsyncRESTAPIRestApiDeploymentA6DC02FEb84f215644d860203bb6848c24a644c1",
+        },
+        "MethodSettings": [
+          {
+            "DataTraceEnabled": true,
+            "HttpMethod": "*",
+            "LoggingLevel": "INFO",
+            "ResourcePath": "/*",
+          },
+        ],
+        "RestApiId": {
+          "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+        },
+        "StageName": "prod",
+        "TracingEnabled": true,
+      },
+      "Type": "AWS::ApiGateway::Stage",
+    },
+    "wsapiAsyncRESTAPIRestApiapidocsADF15FA5": {
+      "Properties": {
+        "ParentId": {
+          "Fn::GetAtt": [
+            "wsapiAsyncRESTAPIRestApi2AB98297",
+            "RootResourceId",
+          ],
+        },
+        "PathPart": "apidocs",
+        "RestApiId": {
+          "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "wsapiAsyncRESTAPIRestApiapidocsGET31381F14": {
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "GET",
+        "Integration": {
+          "Credentials": {
+            "Fn::GetAtt": [
+              "wsapiAsyncRESTAPIAPIDocBucketRole32F514F3",
+              "Arn",
+            ],
+          },
+          "IntegrationHttpMethod": "GET",
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key'",
+                "method.response.header.Access-Control-Allow-Methods": "'GET,OPTIONS'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'",
+              },
+              "StatusCode": "200",
+            },
+            {
+              "StatusCode": "400",
+            },
+          ],
+          "Type": "AWS",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:aq-south-1:s3:path/",
+                {
+                  "Ref": "wsapiAsyncRESTAPIDocsbucketBFBC5E07",
+                },
+                "/mytest-ws-api-Async-REST-API.json",
+              ],
+            ],
+          },
+        },
+        "MethodResponses": [
+          {
+            "ResponseModels": {
+              "application/json": "Empty",
+            },
+            "ResponseParameters": {
+              "method.response.header.Access-Control-Allow-Headers": true,
+              "method.response.header.Access-Control-Allow-Methods": true,
+              "method.response.header.Access-Control-Allow-Origin": true,
+            },
+            "StatusCode": "200",
+          },
+        ],
+        "ResourceId": {
+          "Ref": "wsapiAsyncRESTAPIRestApiapidocsADF15FA5",
+        },
+        "RestApiId": {
+          "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "wsapiAsyncRESTAPIRestApicompletion99ADBF67": {
+      "Properties": {
+        "ParentId": {
+          "Fn::GetAtt": [
+            "wsapiAsyncRESTAPIRestApi2AB98297",
+            "RootResourceId",
+          ],
+        },
+        "PathPart": "completion",
+        "RestApiId": {
+          "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "wsapiAsyncRESTAPIRestApicompletionPOST2055C104": {
+      "Properties": {
+        "AuthorizationType": "CUSTOM",
+        "AuthorizerId": {
+          "Ref": "wsapiAsyncRESTAPIauthorizerE8A37F0F",
+        },
+        "HttpMethod": "POST",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:aq-south-1:lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "wsapiAsyncRESTAPIBFFPOSTcompletion8812E804",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "RequestModels": {},
+        "RequestParameters": {},
+        "RequestValidatorId": {
+          "Ref": "wsapiAsyncRESTAPIRestApivalidator6E0965DB",
+        },
+        "ResourceId": {
+          "Ref": "wsapiAsyncRESTAPIRestApicompletion99ADBF67",
+        },
+        "RestApiId": {
+          "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "wsapiAsyncRESTAPIRestApicompletionPOSTApiPermissionTestmytestwsapiAsyncRESTAPIRestApi5721F4D6POSTcompletionA92919D3": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "wsapiAsyncRESTAPIBFFPOSTcompletion8812E804",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:aq-south-1:999999999:",
+              {
+                "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+              },
+              "/test-invoke-stage/POST/completion",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "wsapiAsyncRESTAPIRestApicompletionPOSTApiPermissionmytestwsapiAsyncRESTAPIRestApi5721F4D6POSTcompletionD78AE598": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "wsapiAsyncRESTAPIBFFPOSTcompletion8812E804",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:aq-south-1:999999999:",
+              {
+                "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+              },
+              "/",
+              {
+                "Ref": "wsapiAsyncRESTAPIRestApiDeploymentStageprodDA3C9251",
+              },
+              "/POST/completion",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "wsapiAsyncRESTAPIRestApicompletionidA4E299F0": {
+      "Properties": {
+        "ParentId": {
+          "Ref": "wsapiAsyncRESTAPIRestApicompletion99ADBF67",
+        },
+        "PathPart": "{id}",
+        "RestApiId": {
+          "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "wsapiAsyncRESTAPIRestApicompletionidGET3DB6903D": {
+      "Properties": {
+        "AuthorizationType": "CUSTOM",
+        "AuthorizerId": {
+          "Ref": "wsapiAsyncRESTAPIauthorizerE8A37F0F",
+        },
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:aq-south-1:lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "wsapiAsyncRESTAPIBFFGETcompletionid66F23C24",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "RequestModels": {},
+        "RequestParameters": {
+          "method.request.path.id": true,
+        },
+        "RequestValidatorId": {
+          "Ref": "wsapiAsyncRESTAPIRestApivalidatorParamsC0549C2A",
+        },
+        "ResourceId": {
+          "Ref": "wsapiAsyncRESTAPIRestApicompletionidA4E299F0",
+        },
+        "RestApiId": {
+          "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "wsapiAsyncRESTAPIRestApicompletionidGETApiPermissionTestmytestwsapiAsyncRESTAPIRestApi5721F4D6GETcompletionid845FA7FC": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "wsapiAsyncRESTAPIBFFGETcompletionid66F23C24",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:aq-south-1:999999999:",
+              {
+                "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+              },
+              "/test-invoke-stage/GET/completion/*",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "wsapiAsyncRESTAPIRestApicompletionidGETApiPermissionmytestwsapiAsyncRESTAPIRestApi5721F4D6GETcompletionid7690C5DC": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "wsapiAsyncRESTAPIBFFGETcompletionid66F23C24",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:aq-south-1:999999999:",
+              {
+                "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+              },
+              "/",
+              {
+                "Ref": "wsapiAsyncRESTAPIRestApiDeploymentStageprodDA3C9251",
+              },
+              "/GET/completion/*",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "wsapiAsyncRESTAPIRestApimetadata9DB70AE3": {
+      "Properties": {
+        "ParentId": {
+          "Fn::GetAtt": [
+            "wsapiAsyncRESTAPIRestApi2AB98297",
+            "RootResourceId",
+          ],
+        },
+        "PathPart": "metadata",
+        "RestApiId": {
+          "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "wsapiAsyncRESTAPIRestApimetadataGET465E3C2C": {
+      "Properties": {
+        "AuthorizationType": "CUSTOM",
+        "AuthorizerId": {
+          "Ref": "wsapiAsyncRESTAPIauthorizerE8A37F0F",
+        },
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:aq-south-1:lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "wsapiAsyncRESTAPIBFFGETmetadataEFFDDB2D",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "RequestModels": {},
+        "RequestParameters": {},
+        "RequestValidatorId": {
+          "Ref": "wsapiAsyncRESTAPIRestApivalidator6E0965DB",
+        },
+        "ResourceId": {
+          "Ref": "wsapiAsyncRESTAPIRestApimetadata9DB70AE3",
+        },
+        "RestApiId": {
+          "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "wsapiAsyncRESTAPIRestApimetadataGETApiPermissionTestmytestwsapiAsyncRESTAPIRestApi5721F4D6GETmetadata4AFE6714": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "wsapiAsyncRESTAPIBFFGETmetadataEFFDDB2D",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:aq-south-1:999999999:",
+              {
+                "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+              },
+              "/test-invoke-stage/GET/metadata",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "wsapiAsyncRESTAPIRestApimetadataGETApiPermissionmytestwsapiAsyncRESTAPIRestApi5721F4D6GETmetadataDDB278CB": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "wsapiAsyncRESTAPIBFFGETmetadataEFFDDB2D",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:aq-south-1:999999999:",
+              {
+                "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+              },
+              "/",
+              {
+                "Ref": "wsapiAsyncRESTAPIRestApiDeploymentStageprodDA3C9251",
+              },
+              "/GET/metadata",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "wsapiAsyncRESTAPIRestApivalidator6E0965DB": {
+      "Properties": {
+        "RestApiId": {
+          "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+        },
+        "ValidateRequestBody": false,
+        "ValidateRequestParameters": false,
+      },
+      "Type": "AWS::ApiGateway::RequestValidator",
+    },
+    "wsapiAsyncRESTAPIRestApivalidatorParamsC0549C2A": {
+      "Properties": {
+        "RestApiId": {
+          "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+        },
+        "ValidateRequestBody": false,
+        "ValidateRequestParameters": true,
+      },
+      "Type": "AWS::ApiGateway::RequestValidator",
+    },
+    "wsapiAsyncRESTAPIauthorizerE8A37F0F": {
+      "Properties": {
+        "AuthorizerResultTtlInSeconds": 0,
+        "AuthorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Fn::Select": [
+                  1,
+                  {
+                    "Fn::Split": [
+                      ":",
+                      {
+                        "Fn::GetAtt": [
+                          "wsapiAsyncRESTAPIuuauthorizerF72AE909",
+                          "Arn",
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+              ":apigateway:",
+              {
+                "Fn::Select": [
+                  3,
+                  {
+                    "Fn::Split": [
+                      ":",
+                      {
+                        "Fn::GetAtt": [
+                          "wsapiAsyncRESTAPIuuauthorizerF72AE909",
+                          "Arn",
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+              ":lambda:path/2015-03-31/functions/",
+              {
+                "Fn::GetAtt": [
+                  "wsapiAsyncRESTAPIuuauthorizerF72AE909",
+                  "Arn",
+                ],
+              },
+              "/invocations",
+            ],
+          ],
+        },
+        "IdentitySource": "method.request.header.Authorization",
+        "Name": "mytestwsapiAsyncRESTAPIauthorizer1C7D1817",
+        "RestApiId": {
+          "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+        },
+        "Type": "REQUEST",
+      },
+      "Type": "AWS::ApiGateway::Authorizer",
+    },
+    "wsapiAsyncRESTAPIdevasyncboguszonenamebecertCertificateRequestorFunctionC2908214": {
+      "DependsOn": [
+        "wsapiAsyncRESTAPIdevasyncboguszonenamebecertCertificateRequestorFunctionServiceRoleDefaultPolicyEAE5C618",
+        "wsapiAsyncRESTAPIdevasyncboguszonenamebecertCertificateRequestorFunctionServiceRoleEC1F862B",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": "[ASSET BUCKET]",
+          "S3Key": "[ASSET ZIP]",
+        },
+        "Handler": "index.certificateRequestHandler",
+        "Role": {
+          "Fn::GetAtt": [
+            "wsapiAsyncRESTAPIdevasyncboguszonenamebecertCertificateRequestorFunctionServiceRoleEC1F862B",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs16.x",
+        "Timeout": 900,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "wsapiAsyncRESTAPIdevasyncboguszonenamebecertCertificateRequestorFunctionServiceRoleDefaultPolicyEAE5C618": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "acm:RequestCertificate",
+                "acm:DescribeCertificate",
+                "acm:DeleteCertificate",
+                "acm:AddTagsToCertificate",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": "route53:GetChange",
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": "route53:changeResourceRecordSets",
+              "Condition": {
+                "ForAllValues:StringEquals": {
+                  "route53:ChangeResourceRecordSetsActions": [
+                    "UPSERT",
+                  ],
+                  "route53:ChangeResourceRecordSetsRecordTypes": [
+                    "CNAME",
+                  ],
+                },
+                "ForAllValues:StringLike": {
+                  "route53:ChangeResourceRecordSetsNormalizedRecordNames": [
+                    "*.async-bogus-zone-name",
+                    "*.api.dev.async-bogus-zone-name",
+                  ],
+                },
+              },
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition",
+                    },
+                    ":route53:::hostedzone/bogus-zone-id-6789",
+                  ],
+                ],
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "wsapiAsyncRESTAPIdevasyncboguszonenamebecertCertificateRequestorFunctionServiceRoleDefaultPolicyEAE5C618",
+        "Roles": [
+          {
+            "Ref": "wsapiAsyncRESTAPIdevasyncboguszonenamebecertCertificateRequestorFunctionServiceRoleEC1F862B",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "wsapiAsyncRESTAPIdevasyncboguszonenamebecertCertificateRequestorFunctionServiceRoleEC1F862B": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "wsapiAsyncRESTAPIdevasyncboguszonenamebecertCertificateRequestorResource528F1319": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "DomainName": "async-bogus-zone-name",
+        "HostedZoneId": "bogus-zone-id-6789",
+        "Region": "aq-south-1",
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "wsapiAsyncRESTAPIdevasyncboguszonenamebecertCertificateRequestorFunctionC2908214",
+            "Arn",
+          ],
+        },
+        "SubjectAlternativeNames": [
+          "api.dev.async-bogus-zone-name",
+        ],
+      },
+      "Type": "AWS::CloudFormation::CustomResource",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "wsapiAsyncRESTAPIgatewayresponseforACCESSDENIEDEED4C086": {
+      "Properties": {
+        "ResponseParameters": {
+          "gatewayresponse.header.Access-Control-Allow-Credentials": "'true'",
+          "gatewayresponse.header.Access-Control-Allow-Methods": "'*'",
+          "gatewayresponse.header.Access-Control-Allow-Origin": "method.request.header.origin",
+        },
+        "ResponseType": "ACCESS_DENIED",
+        "RestApiId": {
+          "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+        },
+      },
+      "Type": "AWS::ApiGateway::GatewayResponse",
+    },
+    "wsapiAsyncRESTAPIgatewayresponseforDEFAULT4XXEBD052FE": {
+      "Properties": {
+        "ResponseParameters": {
+          "gatewayresponse.header.Access-Control-Allow-Credentials": "'true'",
+          "gatewayresponse.header.Access-Control-Allow-Methods": "'*'",
+          "gatewayresponse.header.Access-Control-Allow-Origin": "method.request.header.origin",
+        },
+        "ResponseType": "DEFAULT_4XX",
+        "RestApiId": {
+          "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+        },
+      },
+      "Type": "AWS::ApiGateway::GatewayResponse",
+    },
+    "wsapiAsyncRESTAPIgatewayresponseforDEFAULT5XXBDE6D378": {
+      "Properties": {
+        "ResponseParameters": {
+          "gatewayresponse.header.Access-Control-Allow-Credentials": "'true'",
+          "gatewayresponse.header.Access-Control-Allow-Methods": "'*'",
+          "gatewayresponse.header.Access-Control-Allow-Origin": "method.request.header.origin",
+        },
+        "ResponseType": "DEFAULT_5XX",
+        "RestApiId": {
+          "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+        },
+      },
+      "Type": "AWS::ApiGateway::GatewayResponse",
+    },
+    "wsapiAsyncRESTAPIr53bearecA9392CF3": {
+      "Properties": {
+        "AliasTarget": {
+          "DNSName": {
+            "Fn::GetAtt": [
+              "wsapiAsyncRESTAPIRestApiCustomDomainF5B57CE0",
+              "RegionalDomainName",
+            ],
+          },
+          "HostedZoneId": {
+            "Fn::GetAtt": [
+              "wsapiAsyncRESTAPIRestApiCustomDomainF5B57CE0",
+              "RegionalHostedZoneId",
+            ],
+          },
+        },
+        "HostedZoneId": "bogus-zone-id-6789",
+        "Name": "api.dev.async-bogus-zone-name.",
+        "Type": "A",
+      },
+      "Type": "AWS::Route53::RecordSet",
+    },
+    "wsapiAsyncRESTAPIuuauthorizerF72AE909": {
+      "DependsOn": [
+        "wsapiAsyncRESTAPIuuauthorizerServiceRoleDefaultPolicy7D99ABEC",
+        "wsapiAsyncRESTAPIuuauthorizerServiceRoleC90CE0CA",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": "[ASSET BUCKET]",
+          "S3Key": "[ASSET ZIP]",
+        },
+        "Environment": {
+          "Variables": {
+            "AWS_NODEJS_CONNECTION_REUSE_ENABLED": "1",
+            "PS_API_AUDIENCE": "https://nsds.powerschool.com",
+            "PS_API_SCOPES": "{"*":["readwrite"]}",
+            "PS_ENVIRONMENT": "dev",
+            "PS_ISSUERS": "https://int.auth.powerschoolcorp.com/",
+            "PS_ISSUERS_TABLE": {
+              "Ref": "wsapiAsyncRESTAPIIssuersTableE24125C7",
+            },
+            "PS_IS_PRODUCTION": "false",
+            "PS_M2M_ONLY": "true",
+            "PS_NAMESPACE": "dev",
+            "PS_TEST_ONLY_NO_VERIFY_JWT": "true",
+          },
+        },
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "wsapiAsyncRESTAPIuuauthorizerServiceRoleC90CE0CA",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs18.x",
+        "Timeout": 10,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "wsapiAsyncRESTAPIuuauthorizerLogRetention4628F5CB": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "wsapiAsyncRESTAPIuuauthorizerF72AE909",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 3,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+    "wsapiAsyncRESTAPIuuauthorizerServiceRoleC90CE0CA": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "wsapiAsyncRESTAPIuuauthorizerServiceRoleDefaultPolicy7D99ABEC": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "wsapiAsyncRESTAPIIssuersTableE24125C7",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Ref": "AWS::NoValue",
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "wsapiAsyncRESTAPIuuauthorizerServiceRoleDefaultPolicy7D99ABEC",
+        "Roles": [
+          {
+            "Ref": "wsapiAsyncRESTAPIuuauthorizerServiceRoleC90CE0CA",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "wsapiAsyncRESTAPIuuauthorizermytestwsapiAsyncRESTAPIauthorizer1C7D1817PermissionsC1BCA151": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "wsapiAsyncRESTAPIuuauthorizerF72AE909",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:aq-south-1:999999999:",
+              {
+                "Ref": "wsapiAsyncRESTAPIRestApi2AB98297",
+              },
+              "/authorizers/",
+              {
+                "Ref": "wsapiAsyncRESTAPIauthorizerE8A37F0F",
+              },
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "wsapiconnecthandler2585BA7C": {
+      "DependsOn": [
+        "wsapiconnecthandlerServiceRole816ED824",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": "[ASSET BUCKET]",
+          "S3Key": "[ASSET ZIP]",
+        },
+        "Environment": {
+          "Variables": {
+            "AWS_NODEJS_CONNECTION_REUSE_ENABLED": "1",
+          },
+        },
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "wsapiconnecthandlerServiceRole816ED824",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs16.x",
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "wsapiconnecthandlerServiceRole816ED824": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "wsapidefaulthandlerFEE880B8": {
+      "DependsOn": [
+        "wsapidefaulthandlerServiceRoleDefaultPolicy4C8CFCE5",
+        "wsapidefaulthandlerServiceRole63A21359",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": "[ASSET BUCKET]",
+          "S3Key": "[ASSET ZIP]",
+        },
+        "Environment": {
+          "Variables": {
+            "AWS_NODEJS_CONNECTION_REUSE_ENABLED": "1",
+            "PS_SQS_QUEUE_URL": {
+              "Ref": "wsapirequestqueueC466FD7E",
+            },
+            "PS_TRACKING_TABLE": {
+              "Ref": "wsapitrackingtableE82F3B0F",
+            },
+          },
+        },
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "wsapidefaulthandlerServiceRole63A21359",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs16.x",
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "wsapidefaulthandlerServiceRole63A21359": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "wsapidefaulthandlerServiceRoleDefaultPolicy4C8CFCE5": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "sqs:SendMessage",
+                "sqs:GetQueueAttributes",
+                "sqs:GetQueueUrl",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "wsapirequestqueueC466FD7E",
+                  "Arn",
+                ],
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "wsapitrackingtableE82F3B0F",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Ref": "AWS::NoValue",
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "wsapidefaulthandlerServiceRoleDefaultPolicy4C8CFCE5",
+        "Roles": [
+          {
+            "Ref": "wsapidefaulthandlerServiceRole63A21359",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "wsapidisconnecthandler989A7844": {
+      "DependsOn": [
+        "wsapidisconnecthandlerServiceRole33A34B00",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": "[ASSET BUCKET]",
+          "S3Key": "[ASSET ZIP]",
+        },
+        "Environment": {
+          "Variables": {
+            "AWS_NODEJS_CONNECTION_REUSE_ENABLED": "1",
+          },
+        },
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "wsapidisconnecthandlerServiceRole33A34B00",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs16.x",
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "wsapidisconnecthandlerServiceRole33A34B00": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "wsapimystage1A2CCBEB": {
+      "Properties": {
+        "ApiId": {
+          "Ref": "wsapiwebsocketapi96EAE5AD",
+        },
+        "AutoDeploy": true,
+        "StageName": "dev",
+      },
+      "Type": "AWS::ApiGatewayV2::Stage",
+    },
+    "wsapirequesthandler5513667D": {
+      "DependsOn": [
+        "wsapirequesthandlerServiceRoleDefaultPolicyB42E0651",
+        "wsapirequesthandlerServiceRole09FBC82A",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": "[ASSET BUCKET]",
+          "S3Key": "[ASSET ZIP]",
+        },
+        "Environment": {
+          "Variables": {
+            "PS_ENVIRONMENT": "dev",
+            "PS_OPENAI_SECRET": "psds-dev-azureopenai",
+            "PS_TRACKING_TABLE": {
+              "Ref": "wsapitrackingtableE82F3B0F",
+            },
+          },
+        },
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "wsapirequesthandlerServiceRole09FBC82A",
+            "Arn",
+          ],
+        },
+        "Runtime": "python3.9",
+        "Timeout": 900,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "wsapirequesthandlerServiceRole09FBC82A": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "wsapirequesthandlerServiceRoleDefaultPolicyB42E0651": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "secretsmanager:GetSecretValue",
+                "secretsmanager:DescribeSecret",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition",
+                    },
+                    ":secretsmanager:aq-south-1:999999999:secret:psds-dev-azureopenai-??????",
+                  ],
+                ],
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "wsapitrackingtableE82F3B0F",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Ref": "AWS::NoValue",
+                },
+              ],
+            },
+            {
+              "Action": [
+                "sqs:ReceiveMessage",
+                "sqs:ChangeMessageVisibility",
+                "sqs:GetQueueUrl",
+                "sqs:DeleteMessage",
+                "sqs:GetQueueAttributes",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "wsapirequestqueueC466FD7E",
+                  "Arn",
+                ],
+              },
+            },
+            {
+              "Action": "execute-api:ManageConnections",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition",
+                    },
+                    ":execute-api:aq-south-1:999999999:",
+                    {
+                      "Ref": "wsapiwebsocketapi96EAE5AD",
+                    },
+                    "/dev/POST/*",
+                  ],
+                ],
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "wsapirequesthandlerServiceRoleDefaultPolicyB42E0651",
+        "Roles": [
+          {
+            "Ref": "wsapirequesthandlerServiceRole09FBC82A",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "wsapirequesthandlerSqsEventSourcemytestwsapirequestqueue18F3E5379FF8D028": {
+      "Properties": {
+        "BatchSize": 1,
+        "EventSourceArn": {
+          "Fn::GetAtt": [
+            "wsapirequestqueueC466FD7E",
+            "Arn",
+          ],
+        },
+        "FunctionName": {
+          "Ref": "wsapirequesthandler5513667D",
+        },
+      },
+      "Type": "AWS::Lambda::EventSourceMapping",
+    },
+    "wsapirequestqueueC466FD7E": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "VisibilityTimeout": 900,
+      },
+      "Type": "AWS::SQS::Queue",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "wsapitrackingtableE82F3B0F": {
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "id",
+            "AttributeType": "S",
+          },
+        ],
+        "BillingMode": "PAY_PER_REQUEST",
+        "KeySchema": [
+          {
+            "AttributeName": "id",
+            "KeyType": "HASH",
+          },
+        ],
+      },
+      "Type": "AWS::DynamoDB::Table",
+      "UpdateReplacePolicy": "Retain",
+    },
+    "wsapiwebsocketapi96EAE5AD": {
+      "Properties": {
+        "Name": "web socket api",
+        "ProtocolType": "WEBSOCKET",
+        "RouteSelectionExpression": "$request.body.action",
+      },
+      "Type": "AWS::ApiGatewayV2::Api",
+    },
+    "wsapiwebsocketapiMyWebSocketAuthorizerSimplified0D5F38E0": {
+      "Properties": {
+        "ApiId": {
+          "Ref": "wsapiwebsocketapi96EAE5AD",
+        },
+        "AuthorizerType": "REQUEST",
+        "AuthorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":apigateway:aq-south-1:lambda:path/2015-03-31/functions/",
+              {
+                "Fn::GetAtt": [
+                  "wsapiAsyncRESTAPIuuauthorizerF72AE909",
+                  "Arn",
+                ],
+              },
+              "/invocations",
+            ],
+          ],
+        },
+        "IdentitySource": [
+          "route.request.header.Authorization",
+        ],
+        "Name": "MyWebSocketAuthorizerSimplified",
+      },
+      "Type": "AWS::ApiGatewayV2::Authorizer",
+    },
+    "wsapiwebsocketapiconnectRouteConnectIntegration6144EDD8": {
+      "Properties": {
+        "ApiId": {
+          "Ref": "wsapiwebsocketapi96EAE5AD",
+        },
+        "IntegrationType": "AWS_PROXY",
+        "IntegrationUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":apigateway:aq-south-1:lambda:path/2015-03-31/functions/",
+              {
+                "Fn::GetAtt": [
+                  "wsapiconnecthandler2585BA7C",
+                  "Arn",
+                ],
+              },
+              "/invocations",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::ApiGatewayV2::Integration",
+    },
+    "wsapiwebsocketapiconnectRouteConnectIntegrationPermission67CE277D": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "wsapiconnecthandler2585BA7C",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:aq-south-1:999999999:",
+              {
+                "Ref": "wsapiwebsocketapi96EAE5AD",
+              },
+              "/*/*$connect",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "wsapiwebsocketapiconnectRouteF84B7D63": {
+      "Properties": {
+        "ApiId": {
+          "Ref": "wsapiwebsocketapi96EAE5AD",
+        },
+        "AuthorizationType": "CUSTOM",
+        "AuthorizerId": {
+          "Ref": "wsapiwebsocketapiMyWebSocketAuthorizerSimplified0D5F38E0",
+        },
+        "RouteKey": "$connect",
+        "Target": {
+          "Fn::Join": [
+            "",
+            [
+              "integrations/",
+              {
+                "Ref": "wsapiwebsocketapiconnectRouteConnectIntegration6144EDD8",
+              },
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::ApiGatewayV2::Route",
+    },
+    "wsapiwebsocketapidefaultRoute12609ADE": {
+      "Properties": {
+        "ApiId": {
+          "Ref": "wsapiwebsocketapi96EAE5AD",
+        },
+        "AuthorizationType": "NONE",
+        "RouteKey": "$default",
+        "Target": {
+          "Fn::Join": [
+            "",
+            [
+              "integrations/",
+              {
+                "Ref": "wsapiwebsocketapidefaultRouteDefaultIntegrationB2D1F3F6",
+              },
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::ApiGatewayV2::Route",
+    },
+    "wsapiwebsocketapidefaultRouteDefaultIntegrationB2D1F3F6": {
+      "Properties": {
+        "ApiId": {
+          "Ref": "wsapiwebsocketapi96EAE5AD",
+        },
+        "IntegrationType": "AWS_PROXY",
+        "IntegrationUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":apigateway:aq-south-1:lambda:path/2015-03-31/functions/",
+              {
+                "Fn::GetAtt": [
+                  "wsapidefaulthandlerFEE880B8",
+                  "Arn",
+                ],
+              },
+              "/invocations",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::ApiGatewayV2::Integration",
+    },
+    "wsapiwebsocketapidefaultRouteDefaultIntegrationPermissionD20DBE33": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "wsapidefaulthandlerFEE880B8",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:aq-south-1:999999999:",
+              {
+                "Ref": "wsapiwebsocketapi96EAE5AD",
+              },
+              "/*/*$default",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "wsapiwebsocketapidisconnectRoute1B62BC37": {
+      "Properties": {
+        "ApiId": {
+          "Ref": "wsapiwebsocketapi96EAE5AD",
+        },
+        "AuthorizationType": "NONE",
+        "RouteKey": "$disconnect",
+        "Target": {
+          "Fn::Join": [
+            "",
+            [
+              "integrations/",
+              {
+                "Ref": "wsapiwebsocketapidisconnectRouteDisconnectIntegration43FB7789",
+              },
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::ApiGatewayV2::Route",
+    },
+    "wsapiwebsocketapidisconnectRouteDisconnectIntegration43FB7789": {
+      "Properties": {
+        "ApiId": {
+          "Ref": "wsapiwebsocketapi96EAE5AD",
+        },
+        "IntegrationType": "AWS_PROXY",
+        "IntegrationUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":apigateway:aq-south-1:lambda:path/2015-03-31/functions/",
+              {
+                "Fn::GetAtt": [
+                  "wsapidisconnecthandler989A7844",
+                  "Arn",
+                ],
+              },
+              "/invocations",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::ApiGatewayV2::Integration",
+    },
+    "wsapiwebsocketapidisconnectRouteDisconnectIntegrationPermissionEE14872A": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "wsapidisconnecthandler989A7844",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:aq-south-1:999999999:",
+              {
+                "Ref": "wsapiwebsocketapi96EAE5AD",
+              },
+              "/*/*$disconnect",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "wsapiwebsocketapimytestwsapiwebsocketapiMyWebSocketAuthorizerSimplified176FA254Permission0F3E5DA8": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "wsapiAsyncRESTAPIuuauthorizerF72AE909",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:aq-south-1:999999999:",
+              {
+                "Ref": "wsapiwebsocketapi96EAE5AD",
+              },
+              "/authorizers/",
+              {
+                "Ref": "wsapiwebsocketapiMyWebSocketAuthorizerSimplified0D5F38E0",
+              },
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "wsapiwssstageURLparameter62239C95": {
+      "Properties": {
+        "Name": "/mytest/wss-stage",
+        "Type": "String",
+        "Value": {
+          "Fn::Join": [
+            "",
+            [
+              "wss://",
+              {
+                "Ref": "wsapiwebsocketapi96EAE5AD",
+              },
+              ".execute-api.aq-south-1.",
+              {
+                "Ref": "AWS::URLSuffix",
+              },
+              "/dev",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::SSM::Parameter",
+    },
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                  ],
+                  {
+                    "Ref": "BootstrapVersion",
+                  },
+                ],
+              },
+            ],
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI.",
+        },
+      ],
+    },
+  },
+}
+`;

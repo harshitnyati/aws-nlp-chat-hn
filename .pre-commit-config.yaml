@@ -1,0 +1,22 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    # https://pre-commit.com/hooks.html
+    rev: v4.6.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-yaml
+        args:
+          - --unsafe
+      - id: check-merge-conflict
+      - id: requirements-txt-fixer
+    # add more hooks here
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    # https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.5.4
+    hooks:
+      # Run the linter.
+      - id: ruff
+        args:
+          - --fix
+      # Run the formatter.
+      - id: ruff-format

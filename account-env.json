@@ -1,0 +1,92 @@
+{
+  "dev": {
+    "notificationEmail": "dl-ds-ops-alerts@powerschool.com",
+    "tagEnv": "Development",
+    "instanceSize": "ml.c5.4xlarge",
+    "instanceMemory": 32,
+    "vpcId": "vpc-0eaa23426fb196ea1",
+    "securityGroupId": "sg-0562a3a591b08179e",
+    "ecrRepo": "nsds-dev",
+    "names": ["dev"],
+    "env": {
+      "account": "269359443853",
+      "region": "us-east-1"
+    },
+    "productQuotas": {
+      "NAV": 5000,
+      "MYPS_NAV": 5000
+    },
+    "modelDeploymentName": "NSDS-GPT4O-0513",
+    "sharedServiceEnv": "int",
+    "sessionTable": {
+      "account": "246597006913"
+    },
+    "isProduction": false,
+    "caching": false,
+    "allotmentConfig": {
+      "account": "533267311419",
+      "region": "us-east-1",
+      "envName": "dev"
+    }
+  },
+  "qa": {
+    "notificationEmail": "dl-ds-ops-alerts@powerschool.com",
+    "tagEnv": "Silver",
+    "instanceSize": "ml.c5.4xlarge",
+    "instanceMemory": 32,
+    "vpcId": "vpc-0fae2d6ec5d5151a9",
+    "securityGroupId": "sg-02d5ace086b50253e",
+    "ecrRepo": "nsds-qa",
+    "names": ["qa"],
+    "env": {
+      "account": "904651040232",
+      "region": "us-east-1"
+    },
+    "productQuotas": {
+      "NAV": 5000,
+      "MYPS_NAV": 5000
+    },
+    "modelDeploymentName": "NSDS-GPT4O-0513",
+    "sharedServiceEnv": "int",
+    "sessionTable": {
+      "account": "246597006913"
+    },
+    "isProduction": false,
+    "caching": false,
+    "allotmentConfig": {
+      "account": "533267311419",
+      "region": "us-east-1",
+      "envName": "stgus"
+    }
+  },
+  "produs": {
+    "notificationEmail": "dl-ds-ops-alerts@powerschool.com",
+    "tagEnv": "Production",
+    "instanceSize": "ml.c5.4xlarge",
+    "instanceMemory": 32,
+    "vpcId": "vpc-0aa7e15e03b4fca68",
+    "securityGroupId": "sg-0a45a704ad0b65732",
+    "ecrRepo": "nsds-produs",
+    "names": ["produs"],
+    "env": {
+      "account": "025919390817",
+      "region": "us-east-1"
+    },
+    "productQuotas": {
+      "NAV": 150000,
+      "MYPS_NAV": 150000
+    },
+    "modelDeploymentName": "NSDS-GPT4O-0513",
+    "sharedServiceEnv": "produs",
+    "sessionTable": {
+      "account": "688739388178"
+    },
+    "isProduction": true,
+    "caching": true,
+    "allotmentConfig": {
+      "account": "730335627034",
+      "region": "us-east-1",
+      "envName": "produs"
+    }
+  }
+}

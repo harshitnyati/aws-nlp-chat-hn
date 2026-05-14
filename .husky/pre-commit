@@ -1,0 +1,6 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+. "$(dirname -- "$0")/common.sh"
+
+npx prettier --write $(git diff --name-only --cached --diff-filter d | xargs)
+git add -A $(git diff --name-only --cached --diff-filter d | xargs)

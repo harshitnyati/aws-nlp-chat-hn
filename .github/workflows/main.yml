@@ -1,0 +1,563 @@
+name: main-pipeline
+
+on:
+  push:
+    branches: [main, '*-hotfix']
+  workflow_dispatch:
+
+env:
+  AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN || 'arn:aws:iam::269359443853:role/GithubOidcRole' }}
+  QA_AWS_ROLE_ARN: ${{ vars.QA_AWS_ROLE_ARN || 'arn:aws:iam::904651040232:role/GithubOidcRole' }}
+  PROD_AWS_ROLE_ARN: ${{ vars.PROD_AWS_ROLE_ARN || 'arn:aws:iam::025919390817:role/GithubOidcRole' }}
+  AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+  AWS_SECRET_PREFIX: GITHUB_PSDS_
+
+permissions:
+  id-token: write
+  contents: write
+  pull-requests: write
+
+jobs:
+  main-prep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Use setup node action
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Checkout ${{ github.ref }}
+        uses: actions/checkout@v4
+      - name: Run prep script
+        run: |
+          echo 'Run ID for the Workflow Run: ', ${{ github.run_id }}
+          . ./scripts/prep.sh
+        continue-on-error: false
+      - name: Archive artifacts - prep
+        uses: actions/upload-artifact@v4
+        with:
+          name: prep-results
+          path: |
+            build-start.txt
+          retention-days: 5
+
+  # tag-version:
+  #   needs: [main-prep]
+  #   runs-on: ubuntu-latest
+  #   if: github.ref == 'refs/heads/main' || contains(github.ref, '-hotfix')
+  #   steps:
+  #     - name: Checkout ${{ github.ref }}
+  #       uses: actions/checkout@v4
+  #       with:
+  #         token: ${{ secrets.GITHUB_TOKEN }}
+  #     - name: Configure Git
+  #       run: |
+  #         git config user.name github-actions
+  #         git config user.email github-actions@github.com
+  #     - name: Tag version
+  #       run: |
+  #         DATE=$(date -d "@${{ github.event.repository.pushed_at }}" +"%Y.%m.%d")
+  #         VERSION_NUMBER="$DATE.${{ github.run_number }}"
+  #         . ./scripts/push-git-version-tag.sh
+
+  main-build:
+    needs: [main-prep]
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+    steps:
+      - name: Checkout ${{ github.ref }}
+        uses: actions/checkout@v4
+      - name: Use setup node action
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          # cache-dependency-path: ui/package-lock.json
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Get secrets from AWS Secrets Manager
+        uses: aws-actions/aws-secretsmanager-get-secrets@v2
+        with:
+          secret-ids: |
+            github/psds
+          parse-json-secrets: true
+      - name: Prepare for build
+        env:
+          CI_ARTIFACTORY_TOKEN: ${{ env[format('{0}ARTIFACTORY_TOKEN', env.AWS_SECRET_PREFIX)] }}
+          CI_ARTIFACTORY_USER: ${{ env[format('{0}ARTIFACTORY_USER', env.AWS_SECRET_PREFIX)] }}
+        run: |
+          echo 'make .npmrc file'
+          . ./.github/scripts/npmrc.sh
+          echo 'make .pip.conf file'
+          . ./.github/scripts/pipconfig.sh
+          echo 'run npm install, conditional'
+          . ./.github/scripts/npmi.sh
+          echo 'run build and lint'; date
+          # node node_modules/@ps-refarch/feature-flag/dist/manage-main.js --lint true
+      - name: Cache node_modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('package-lock.json') }}
+      - name: Start build
+        run: |
+          . ./scripts/build.sh
+
+      - name: Preserve artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-results
+          path: |
+            package.json
+            package-lock.json
+            # dist/
+            # ui/package.json
+            # ui/package-lock.json
+            # ui/dist
+          retention-days: 5
+
+  main-sast-scan:
+    needs: [main-build]
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+    name: Veracode SAST
+    steps:
+      - name: Checkout ${{ github.ref }}
+        uses: actions/checkout@v4
+      - name: Use setup node action
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Restore node_modules cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('package-lock.json') }}
+      - name: Create zip file for Veracode scan
+        run: |
+          echo 'Creating zip file for Veracode scan'
+          zip -r veracode-scan.zip . -x '.git/*' 'node_modules/*' '**/node_modules/*' '**/dist/*' '**/ui/dist/*' '**/cdk.out/*' '**/coverage/*' '**/test/*' '**/__tests__/*' 'scripts/*'
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Get secrets from AWS Secrets Manager
+        uses: aws-actions/aws-secretsmanager-get-secrets@v2
+        with:
+          secret-ids: |
+            github/psds
+          parse-json-secrets: true
+      - name: Run Veracode SAST
+        uses: veracode/Veracode-pipeline-scan-action@v1.0.18
+        with:
+          vid: ${{ env[format('{0}VERACODE_API_ID', env.AWS_SECRET_PREFIX)] }}
+          vkey: ${{ env[format('{0}VERACODE_API_SECRET', env.AWS_SECRET_PREFIX)] }}
+          app_id: ${{ env[format('{0}VERACODE_APP_ID', env.AWS_SECRET_PREFIX)] }}
+          file: 'veracode-scan.zip'
+          veracode_policy_name: 'PowerSchool Tier One - TOP 25 CWE IDs that are High risk or above'
+          fail_build: true
+
+  main-sca-scan:
+    needs: [main-build]
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+    name: Veracode SCA
+    steps:
+      - name: Checkout ${{ github.ref }}
+        uses: actions/checkout@v4
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Get secrets from AWS Secrets Manager
+        uses: aws-actions/aws-secretsmanager-get-secrets@v2
+        with:
+          secret-ids: |
+            github/psds
+          parse-json-secrets: true
+      - name: Prepare for build
+        env:
+          CI_ARTIFACTORY_TOKEN: ${{ env[format('{0}ARTIFACTORY_TOKEN', env.AWS_SECRET_PREFIX)] }}
+          CI_ARTIFACTORY_USER: ${{ env[format('{0}ARTIFACTORY_USER', env.AWS_SECRET_PREFIX)] }}
+        run: |
+          echo 'make .npmrc file'
+          . ./.github/scripts/npmrc.sh
+          echo 'make .pip.conf file'
+          . ./.github/scripts/pipconfig.sh
+      - name: Run Veracode SCA
+        env:
+          SRCCLR_API_TOKEN: ${{ env[format('{0}SRCCLR_API_TOKEN', env.AWS_SECRET_PREFIX)] }}
+        uses: veracode/veracode-sca@v2.1.12
+        with:
+          create-issues: false
+          recursive: true
+          allow-dirty: true
+
+  main-test:
+    needs: [main-build]
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+    steps:
+      - name: Checkout ${{ github.ref }}
+        uses: actions/checkout@v4
+      - name: Use setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Get secrets from AWS Secrets Manager
+        uses: aws-actions/aws-secretsmanager-get-secrets@v2
+        with:
+          secret-ids: |
+            github/psds
+          parse-json-secrets: true
+      - name: Preparation and install stage
+        env:
+          CI_ARTIFACTORY_TOKEN: ${{ env[format('{0}ARTIFACTORY_TOKEN', env.AWS_SECRET_PREFIX)] }}
+          CI_ARTIFACTORY_USER: ${{ env[format('{0}ARTIFACTORY_USER', env.AWS_SECRET_PREFIX)] }}
+        run: |
+          . ./.github/scripts/npmrc.sh
+          . ./.github/scripts/npmi.sh
+      - name: Run tests
+        run: |
+          . ./scripts/test.sh
+
+  python-test:
+    needs: [main-build]
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+    steps:
+      - name: Checkout ${{ github.ref }}
+        uses: actions/checkout@v4
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Get secrets from AWS Secrets Manager
+        uses: aws-actions/aws-secretsmanager-get-secrets@v2
+        with:
+          secret-ids: |
+            github/psds
+          parse-json-secrets: true
+      - name: Setup pip configuration
+        id: setup-pip-configuration
+        env:
+          CI_ARTIFACTORY_TOKEN: ${{ env[format('{0}ARTIFACTORY_TOKEN', env.AWS_SECRET_PREFIX)] }}
+          CI_ARTIFACTORY_USER: ${{ env[format('{0}ARTIFACTORY_USER', env.AWS_SECRET_PREFIX)] }}
+        run: |
+          . ./.github/scripts/pipconfig.sh
+      - name: Run Python tests
+        id: python-test
+        # continue-on-error: true
+        run: |
+          . ./scripts/python-test.sh
+      - name: Archive Python test artifacts
+        id: archive-python-test-coverage
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: python-test-coverage
+          path: |
+            .coverage
+          retention-days: 5
+
+  python-style-check:
+    name: Check Python Code Style
+    needs: [main-build]
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+    steps:
+      - name: Checkout ${{ github.ref }}
+        uses: actions/checkout@v4
+      - name: Run ruff linter with auto-fix
+        uses: astral-sh/ruff-action@v3
+        id: ruff-action-linter
+        with:
+          args: 'check --fix'
+        continue-on-error: true
+      - name: Run ruff formatter
+        uses: astral-sh/ruff-action@v3
+        id: ruff-action-formatter
+        with:
+          args: 'format'
+        continue-on-error: true
+      - name: Check if code formatters applied changes
+        uses: tj-actions/verify-changed-files@a1c6acee9df209257a246f2cc6ae8cb6581c1edf # v20
+        id: verify-changed-files
+        with:
+          files: |
+            **/*.py
+          
+      - name: Create Pull Request if code formatters fixed something
+        if: steps.verify-changed-files.outputs.files_changed == 'true'
+        uses: peter-evans/create-pull-request@v6
+        id: create-pull-request
+        with:
+          commit-message: 'CI: Auto lint and format code - ${{ github.ref_name }}'
+          title: 'CI: Auto lint and format code - ${{ github.ref_name }}'
+          body: |
+            Auto-generated PR with formatting and linting fixes
+            
+            This PR was automatically created by the python-style-check job.
+          branch: ${{ github.ref_name }}-fmt
+          labels: |
+            linting
+            formatting
+            auto-pr
+          delete-branch: true
+      - name: Check if PR was created or fail if code formatters found issues
+        id: check-pr
+        run: |
+          if [ "${{ steps.create-pull-request.outputs.pull-request-number }}" != "" ]; then
+            echo "Pull request created: #${{ steps.create-pull-request.outputs.pull-request-number }}"
+            echo "Exiting pipeline after creating PR with code style changes"
+            exit 1
+          elif [ "${{ steps.verify-changed-files.outputs.files_changed }}" == "true" ]; then
+            echo "Code formatters found issues but no PR was created. Failing the job."
+            exit 1
+          else
+            echo "No code changes needed, continuing with pipeline"
+          fi
+
+  deploy-dev:
+    needs: [main-test, main-sast-scan, main-sca-scan, python-test, python-style-check]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || contains(github.ref, '-hotfix')
+    environment: dev
+    env:
+      PS_ENVIRONMENT: dev
+      # DEPLOY_ENVIRONMENTS: ${{ vars.DEPLOY_ENVIRONMENTS }}
+    steps:
+      - name: Checkout ${{ github.ref }}
+        uses: actions/checkout@v4
+      - name: Use setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-results
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Get secrets from AWS Secrets Manager
+        uses: aws-actions/aws-secretsmanager-get-secrets@v2
+        with:
+          secret-ids: |
+            github/psds
+          parse-json-secrets: true
+      - name: Preparation and install stage
+        env:
+          CI_ARTIFACTORY_TOKEN: ${{env[format('{0}ARTIFACTORY_TOKEN', env.AWS_SECRET_PREFIX)]}}
+          CI_ARTIFACTORY_USER: ${{env[format('{0}ARTIFACTORY_USER', env.AWS_SECRET_PREFIX)]}}
+        run: |
+          . ./.github/scripts/npmrc.sh
+          . ./.github/scripts/pipconfig.sh
+          . ./.github/scripts/npmi.sh
+
+      - name: Deploy to dev
+        run: |
+          cp ~/.pip/pip.conf ./src/functions/request_handler/pip.conf
+          cp ~/.pip/pip.conf ./src/functions/response_generation_handler/pip.conf
+          cp ~/.pip/pip.conf ./src/functions/write_result_handler/pip.conf
+          . ./scripts/deploy.sh
+          DATE=$(date -d "@${{ github.event.repository.pushed_at }}" +"%Y.%m.%d")
+          VERSION_NUMBER="$DATE.${{ github.run_number }}"
+          # . ./scripts/push-version-to-aws-parameter-store.sh
+      - name: Preserve deploy artifacts
+        if: always()  # this ensures it runs no matter what
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-dev-results
+          path: cdk.out/
+          retention-days: 5
+
+  test-dev:
+    needs: [deploy-dev]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || contains(github.ref, '-hotfix')
+    env:
+      PS_ENVIRONMENT: dev
+    steps:
+      - name: Run dev tests
+        run: echo "Running development environment tests"
+    # if: github.ref == 'refs/heads/main' || contains(github.ref, '-hotfix')
+    # env:
+    #   PS_ENVIRONMENT: dev
+    # steps:
+    #   - name: Checkout ${{ github.ref }}
+    #     uses: actions/checkout@v4
+    #   - name: Use setup node
+    #     uses: actions/setup-node@v4
+    #     with:
+    #       node-version: 22
+    #   - name: Preparation and install stage
+    #     env:
+    #       CI_ARTIFACTORY_TOKEN: ${{secrets.CI_ARTIFACTORY_TOKEN}}
+    #     run: |
+    #       . ./.github/scripts/npmrc.sh
+    #       . ./.github/scripts/npmi.sh
+    #   - name: Cache restore for build artifacts
+    #     id: cache-ui_dist
+    #     uses: actions/cache@v4
+    #     with:
+    #       path: ui/dist
+    #       key: ${{ runner.os }}-ui_dist-${{ hashFiles('ui/package-lock.json', 'tsconfig.json', 'webpack.config.js', 'ui/src/**') }}
+    #   - name: Configure AWS credentials
+    #     uses: aws-actions/configure-aws-credentials@v4
+    #     with:
+    #       role-to-assume: arn:aws:iam::246597006913:role/GithubOidcRole
+    #       aws-region: us-east-1
+    #   - name: Run integration tests
+    #     env:
+    #       INFECTED_FILE_B64: ${{ secrets.INFECTED_FILE_B64 }}
+    #       TEST_PRIVATE_KEY: ${{ secrets.TEST_PRIVATE_KEY }}
+    #     run: |
+    #       . ./scripts/test_integration.sh
+
+
+  deploy-qa:
+    needs: [test-dev]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || contains(github.ref, '-hotfix')
+    environment: 
+      name: qa
+      # url: https://qa-environment-url.com
+    env:
+      PS_ENVIRONMENT: qa
+      # DEPLOY_ENVIRONMENTS: ${{ vars.DEPLOY_ENVIRONMENTS }}
+    steps:
+      - name: Checkout ${{ github.ref }}
+        uses: actions/checkout@v4
+      - name: Use setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-results
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.QA_AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Get secrets from AWS Secrets Manager
+        uses: aws-actions/aws-secretsmanager-get-secrets@v2
+        with:
+          secret-ids: |
+            github/psds
+          parse-json-secrets: true
+      - name: Preparation and install stage
+        env:
+          CI_ARTIFACTORY_TOKEN: ${{env[format('{0}ARTIFACTORY_TOKEN', env.AWS_SECRET_PREFIX)]}}
+          CI_ARTIFACTORY_USER: ${{env[format('{0}ARTIFACTORY_USER', env.AWS_SECRET_PREFIX)]}}
+        run: |
+          . ./.github/scripts/npmrc.sh
+          . ./.github/scripts/pipconfig.sh
+          . ./.github/scripts/npmi.sh
+      - name: Deploy to qa
+        run: |
+          cp ~/.pip/pip.conf ./src/functions/request_handler/pip.conf
+          cp ~/.pip/pip.conf ./src/functions/response_generation_handler/pip.conf
+          cp ~/.pip/pip.conf ./src/functions/write_result_handler/pip.conf
+          . ./scripts/deploy.sh
+          DATE=$(date -d "@${{ github.event.repository.pushed_at }}" +"%Y.%m.%d")
+          VERSION_NUMBER="$DATE.${{ github.run_number }}"
+          . ./scripts/push-version-to-aws-parameter-store.sh
+      - name: Preserve deploy artifacts
+        if: always()  # this ensures it runs no matter what
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-qa-results
+          path: cdk.out/
+          retention-days: 5
+
+  test-qa:
+    needs: [deploy-qa]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || contains(github.ref, '-hotfix')
+    env:
+      PS_ENVIRONMENT: qa
+    steps:
+      - name: Run qa tests
+        run: echo "Running QA environment tests"
+
+
+  deploy-produs:
+    needs: [test-qa]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || contains(github.ref, '-hotfix')
+    environment: produs
+    env:
+      PS_ENVIRONMENT: produs
+      # DEPLOY_ENVIRONMENTS: ${{ vars.DEPLOY_ENVIRONMENTS }}
+    steps:
+      - name: Checkout ${{ github.ref }}
+        uses: actions/checkout@v4
+      - name: Use setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.PROD_AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Get secrets from AWS Secrets Manager
+        uses: aws-actions/aws-secretsmanager-get-secrets@v2
+        with:
+          secret-ids: |
+            github/psds
+          parse-json-secrets: true
+      - name: Preparation and install stage
+        env:
+          CI_ARTIFACTORY_TOKEN: ${{ env[format('{0}ARTIFACTORY_TOKEN', env.AWS_SECRET_PREFIX)] }}
+          CI_ARTIFACTORY_USER: ${{ env[format('{0}ARTIFACTORY_USER', env.AWS_SECRET_PREFIX)] }}
+        run: |
+          . ./.github/scripts/npmrc.sh
+          . ./.github/scripts/pipconfig.sh
+          . ./.github/scripts/npmi.sh
+
+      - name: Deploy to produs
+        run: |
+          cp ~/.pip/pip.conf ./src/functions/request_handler/pip.conf
+          cp ~/.pip/pip.conf ./src/functions/response_generation_handler/pip.conf
+          cp ~/.pip/pip.conf ./src/functions/write_result_handler/pip.conf
+          . ./scripts/deploy.sh
+          DATE=$(date -d "@${{ github.event.repository.pushed_at }}" +"%Y.%m.%d")
+          VERSION_NUMBER="$DATE.${{ github.run_number }}"
+          . ./scripts/push-version-to-aws-parameter-store.sh
+      - name: Preserve deploy artifacts
+        if: always()  # this ensures it runs no matter what
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-produs-results
+          path: cdk.out/
+          retention-days: 5
+
+  test-produs:
+    needs: [deploy-produs]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || contains(github.ref, '-hotfix')
+    env:
+      PS_ENVIRONMENT: produs
+    steps:
+      - name: Run production tests
+        run: echo "Running production environment tests"

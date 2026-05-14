@@ -1,0 +1,34 @@
+{
+  "tooling": {
+    "names": ["tooling"],
+    "env": {
+      "account": "915219473194",
+      "region": "us-east-1"
+    },
+    "isProduction": false
+  },
+  "dev": {
+    "names": ["dev"],
+    "env": {
+      "account": "246597006913",
+      "region": "us-east-1"
+    },
+    "isProduction": false
+  },
+  "qa": {
+    "names": ["qa"],
+    "env": {
+      "account": "246597006913",
+      "region": "us-east-1"
+    },
+    "isProduction": false
+  },
+  "produs": {
+    "names": ["produs"],
+    "env": {
+      "account": "688739388178",
+      "region": "us-east-1"
+    },
+    "isProduction": true
+  }
+}

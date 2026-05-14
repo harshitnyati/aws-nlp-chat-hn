@@ -1,0 +1,65 @@
+{
+  "acknowledged-issue-numbers": [21902],
+  "vpc-provider:account=269359443853:filter.vpc-id=vpc-0eaa23426fb196ea1:region=us-east-1:returnAsymmetricSubnets=true": {
+    "vpcId": "vpc-0eaa23426fb196ea1",
+    "vpcCidrBlock": "10.0.0.0/16",
+    "ownerAccountId": "269359443853",
+    "availabilityZones": [],
+    "subnetGroups": [
+      {
+        "name": "Public",
+        "type": "Public",
+        "subnets": [
+          {
+            "subnetId": "subnet-0251b72ea4096839b",
+            "cidr": "10.0.128.0/24",
+            "availabilityZone": "us-east-1a",
+            "routeTableId": "rtb-05ede55301963ebec"
+          },
+          {
+            "subnetId": "subnet-005200bfc881eaffb",
+            "cidr": "10.0.129.0/24",
+            "availabilityZone": "us-east-1b",
+            "routeTableId": "rtb-078ac705895d72cc3"
+          }
+        ]
+      },
+      {
+        "name": "Private",
+        "type": "Private",
+        "subnets": [
+          {
+            "subnetId": "subnet-0a30418b04abe1a9c",
+            "cidr": "10.0.0.0/18",
+            "availabilityZone": "us-east-1a",
+            "routeTableId": "rtb-0d1b3f105240a07d8"
+          },
+          {
+            "subnetId": "subnet-0b87f1897af1e0387",
+            "cidr": "10.0.64.0/18",
+            "availabilityZone": "us-east-1b",
+            "routeTableId": "rtb-07c67ba1ee42a0713"
+          }
+        ]
+      },
+      {
+        "name": "DBSubnet",
+        "type": "Private",
+        "subnets": [
+          {
+            "subnetId": "subnet-0b0bf043eddd4ec68",
+            "cidr": "10.0.130.0/24",
+            "availabilityZone": "us-east-1a",
+            "routeTableId": "rtb-01b4015a04b1c0958"
+          },
+          {
+            "subnetId": "subnet-0712483ec4ec2dc6e",
+            "cidr": "10.0.131.0/24",
+            "availabilityZone": "us-east-1b",
+            "routeTableId": "rtb-0a0be166847cb5adb"
+          }
+        ]
+      }
+    ]
+  }
+}
